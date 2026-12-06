@@ -91,7 +91,7 @@ def _discover_algorithms(results_dir: Path) -> list[tuple[str, Path]]:
         raise FileNotFoundError(f"Results directory not found: {results_dir}")
 
     for algo_dir in sorted([p for p in results_dir.iterdir() if p.is_dir()]):
-        matches = algo_dir / "matches.csv"
+        matches = algo_dir / "matches_ss_optimized.csv"
         if matches.exists():
             algos.append((algo_dir.name, matches))
 
@@ -124,8 +124,8 @@ def _compute_laterality_for_algo(matches_csv: Path, algo_name: str) -> list[Tria
 
     df["status"] = df["status"].astype(str).str.upper()
     df["type"] = df["type"].astype(str).str.upper()
-    df["side_pred"] = df["side_pred"].astype(str).str.upper()
-    df["side_ref"] = df["side_ref"].astype(str).str.upper()
+    df["side_pred"] = df["side_pred"].astype(str).str.strip().str.upper()
+    df["side_ref"] = df["side_ref"].astype(str).str.strip().str.upper()
     df["cohort"] = df["filename"].astype(str).map(_extract_cohort)
 
     out: list[TrialLaterality] = []
@@ -138,23 +138,26 @@ def _compute_laterality_for_algo(matches_csv: Path, algo_name: str) -> list[Tria
         for (fname, cohort), g in df_t.groupby(["filename", "cohort"], dropna=False):
             if any([e in fname for e in EXCLUDE_LIST]):
                 continue
-            # Reference events for laterality denominator: those that exist in reference (TP or FN)
-            ref_left = g[(g["status"].isin({"TP", "FN"})) & (g["side_ref"] == "L")]
-            ref_right = g[(g["status"].isin({"TP", "FN"})) & (g["side_ref"] == "R")]
+            valid_sides = {"L", "R"}
 
-            # Correct laterality: TP + correct side
-            correct_left = g[(g["status"] == "TP") & (g["side_ref"] == "L") & (g["side_pred"] == "L")]
-            correct_right = g[(g["status"] == "TP") & (g["side_ref"] == "R") & (g["side_pred"] == "R")]
+            g_valid = g[
+                g["side_ref"].isin(valid_sides) &
+                g["side_pred"].isin(valid_sides)
+                ].copy()
 
-            left_rate = float(len(correct_left)) / len(ref_left) if len(ref_left) > 0 else float("nan")
-            right_rate = float(len(correct_right)) / len(ref_right) if len(ref_right) > 0 else float("nan")
-            n_left = len(ref_left)
-            n_right = len(ref_right)
-            n_tot = n_left + n_right
+            left_events = g_valid[g_valid["side_ref"] == "L"]
+            right_events = g_valid[g_valid["side_ref"] == "R"]
 
-            n_correct = len(correct_left) + len(correct_right)
+            correct_left = left_events[left_events["side_pred"] == "L"]
+            correct_right = right_events[right_events["side_pred"] == "R"]
 
-            accuracy = n_correct / n_tot if n_tot > 0 else float("nan")
+            left_rate = len(correct_left) / len(left_events) if len(left_events) > 0 else np.nan
+            right_rate = len(correct_right) / len(right_events) if len(right_events) > 0 else np.nan
+
+            n_tot = len(g_valid)
+            n_correct = (g_valid["side_ref"] == g_valid["side_pred"]).sum()
+
+            accuracy = n_correct / n_tot if n_tot > 0 else np.nan
             out.append(
                 TrialLaterality(
                     algo=algo_name,

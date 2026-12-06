@@ -17,6 +17,7 @@ from src.headwalk.gait_events_detection import (
     GedTomc,
     GedTcn,
     GedFawden,
+    GedFawdenNew,
     GedJiang,
     GedCnn,
     GedTransformer,
@@ -51,6 +52,7 @@ ALGS: Dict[str, object] = {
     "CNN": GedCnn(),
     "Seifer": GedSeifer(),
     "Fawden": GedFawden(),
+    #"FawdenNew": GedFawdenNew(),
     "Jiang": GedJiang(),
     "Transformer": GedTransformer(),
 }
@@ -207,7 +209,7 @@ def plot_single_trial_ic_with_matching(
                 matched_t,
                 np.full_like(matched_t, y_level),
                 marker="^",
-                s=100,
+                s=500,
                 color=color,
                 edgecolors="none",
                 alpha=0.95,
@@ -215,18 +217,18 @@ def plot_single_trial_ic_with_matching(
             )
 
         # Unmatched predictions (FP) -> circles
-        if len(unmatched_t) > 0:
-            ax.scatter(
-                unmatched_t,
-                np.full_like(unmatched_t, y_level),
-                marker="o",
-                s=100,
-                facecolors="none",
-                edgecolors=color,
-                linewidths=1.5,
-                alpha=0.95,
-                label=f"{name} (FP)" if k == 0 else None,
-            )
+        # if len(unmatched_t) > 0:
+            # ax.scatter(
+            #     unmatched_t,
+            #     np.full_like(unmatched_t, y_level),
+            #     marker="o",
+            #     s=100,
+            #     facecolors="none",
+            #     edgecolors=color,
+            #     linewidths=1.5,
+            #     alpha=0.95,
+            #     label=f"{name} (FP)" if k == 0 else None,
+            # )
 
         # Add a concise text label with metrics at the left
         m = per_algo_metrics_ic.get(name, {})
@@ -269,7 +271,7 @@ def main() -> None:
     # ------------------------------------------------------------
     # User-defined trial selection (non-interactive)
     # ------------------------------------------------------------
-    name_end = "INGP083F2_SI"  # <-- MODIFY HERE
+    name_end = "INGC116F2_SI"  # <-- MODIFY HERE
 
     candidates = [f for f in files if name_end in f.name]
 

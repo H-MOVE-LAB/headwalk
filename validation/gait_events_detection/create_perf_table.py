@@ -76,7 +76,7 @@ def format_mean_loa(values: pd.Series) -> str:
     if len(values) == 0:
         return ""
 
-    mean_value = values.mean()
+    mean_value = values.median()
 
     if len(values) < 2:
         lower = np.nan
@@ -84,8 +84,8 @@ def format_mean_loa(values: pd.Series) -> str:
     else:
         std = values.std()
         se = std / np.sqrt(len(values))
-        lower = mean_value - 1.96 * se
-        upper = mean_value + 1.96 * se
+        lower = values.quantile(0.25)#mean_value - 1.96 * se
+        upper = values.quantile(0.75)#mean_value + 1.96 * se
 
     if np.isnan(lower) or np.isnan(upper):
         return f"{mean_value:.4f} [nan, nan]"

@@ -1,19 +1,19 @@
-# Cartelle pesanti
+# Big folders
 data/*
 validation/gait_events_detection/results/_sub_analysis_plot/*
 validation/gait_events_detection/results/_pd_clinical_factor_analysis/*
 
-# File e cartelle temporanei
+# Temporary files and folders
 *.log
 *.tmp
 .idea/
 
-# File indesiderati
+# Figures, tables
 *.png
 *.pdf
 *.csv
 
-# Python (se usi Python)
+# Python cache
 __pycache__/
 *.pyc
 
@@ -22,5 +22,5 @@ venv/*
 .env
 
 
-# Ri-includi csv che vuoi tenere
+# Keep selected CSV files
 !validation/gait_events_detection/results/_analysis_plots/*.csv

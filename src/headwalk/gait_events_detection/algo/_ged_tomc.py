@@ -17,9 +17,9 @@ class GedTomc(BaseGeDetector):
     def __init__(
             self,
             n_osc: int = 4,
-            k0: float = 0.2,
-            k_phi: float = 3.0,
-            omega0: float = 0.9,
+            k0: float = 0.1, # default: 0.2
+            k_phi: float = 1.0, # default: 3.0
+            omega0: float = 1.0, # default: 0.9
     ):
         super().__init__()
         self.n_osc = n_osc

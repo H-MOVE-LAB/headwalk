@@ -9,6 +9,7 @@ from src.headwalk.gait_events_detection import (
     GedTomc,
     GedTcn,
     GedFawden,
+    GedFawdenNew,
     GedJiang,
     GedCnn,
     GedTransformer,
@@ -27,17 +28,19 @@ TOL = 0.25
 DATA_FOLDERS = ["ICICLE-Gait_F2_SC", "ICICLE-Gait_F2_SI", "ICICLE-Gait_F3_SI", "ICICLE-Gait_F3_SC", "ICICLE-Gait_F4_SI", "ICICLE-Gait_F4_SC"]
 STATIC_FOLDER = ["StaticStandToCheck"]
 ALGS = {
-    "Fang": GedFang(),
-    "Hwang": GedHwang(),
-    "Jarchi": GedJarchi(),
-    "DiaoIMF": GedDiaoComplete(),
-    "Tomc": GedTomc(),
-    "TCN": GedTcn(),
-    "CNN": GedCnn(),
-    "Seifer": GedSeifer(),
-    "Fawden": GedFawden(),
-    "Jiang": GedJiang(),
-    'Transformer': GedTransformer(),
+    # "Fang": GedFang(),
+    # "Hwang": GedHwang(),
+    # "Jarchi": GedJarchi(),
+    # "DiaoIMF": GedDiaoComplete(),
+    # "Tomc": GedTomc(),
+    "TomcOptimized": GedTomc(),
+    # "TCN": GedTcn(),
+    # "CNN": GedCnn(),
+    # "Seifer": GedSeifer(),
+    # "Fawden": GedFawden(),
+    # "FawdenNew": GedFawdenNew(),
+    # "Jiang": GedJiang(),
+    # 'Transformer': GedTransformer(),
 }
 plot_trial_flag = False
 # Load Database Once
